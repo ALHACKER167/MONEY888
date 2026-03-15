@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Login — AL JUNIOR</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loader">
+  <div class="ld-ico"><i class="fas fa-coins"></i></div>
+  <div class="ld-title">AL JUNIOR</div>
+  <div class="ld-sub">Sistem Keuangan Premium</div>
+  <div class="ld-track"><div class="ld-fill" id="ldF"></div></div>
+  <div class="ld-msg" id="ldM">Memuat sistem...</div>
+  <div class="ld-dots"><div class="ld-dot"></div><div class="ld-dot"></div><div class="ld-dot"></div></div>
+</div>
+
+<div class="login-page">
+  <div class="login-card">
+    <div class="lc-head">
+      <div class="lc-ico"><i class="fas fa-coins"></i></div>
+      <h1>DATA KEUANGAN</h1>
+      <span class="brand">AL JUNIOR</span>
+      <p>Sistem Manajemen Keuangan Premium</p>
+    </div>
+    <div class="err-box" id="errBox" style="display:none">
+      <i class="fas fa-exclamation-circle"></i><span id="errMsg">Username atau password salah.</span>
+    </div>
+    <div class="err-box" id="ipBox" style="display:none">
+      <i class="fas fa-ban"></i><span>IP Anda tidak diizinkan mengakses sistem.</span>
+    </div>
+    <div class="fg">
+      <label>Username</label>
+      <div class="fiw"><i class="fas fa-user ico"></i>
+        <input type="text" id="uname" class="fc" placeholder="Masukkan username" autocomplete="off">
+      </div>
+    </div>
+    <div class="fg">
+      <label>Password</label>
+      <div class="fiw"><i class="fas fa-lock ico"></i>
+        <input type="password" id="upass" class="fc" placeholder="Masukkan password" autocomplete="off">
+        <button type="button" class="eye-btn" id="eyeBtn"><i class="fas fa-eye" id="eyeIco"></i></button>
+      </div>
+    </div>
+    <button class="btn-login" id="loginBtn">
+      <span id="lbTxt"><i class="fas fa-sign-in-alt"></i> Masuk</span>
+      <span id="lbLoad" style="display:none;align-items:center;gap:.4rem"><div class="spn"></div> Memverifikasi...</span>
+    </button>
+    <div class="lc-foot"><i class="fas fa-shield-alt"></i> Sistem Dilindungi & Terenkripsi | ☁️ Cloud Database</div>
+  </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+window.onload = function() {
+  // Cek sudah login
+  try { if (AUTH.get()) { window.location.href = 'dashboard.html'; return; } } catch(e) {}
+
+  // Loader
+  var p = 0;
+  var iv = setInterval(function() {
+    p += 20; var f = document.getElementById('ldF');
+    if (f) f.style.width = Math.min(p,90) + '%';
+    if (p >= 90) clearInterval(iv);
+  }, 120);
+  setTimeout(function() {
+    var f = document.getElementById('ldF'); if (f) f.style.width = '100%';
+    setTimeout(function() {
+      var l = document.getElementById('loader'); if (l) l.classList.add('hide');
+    }, 200);
+  }, 600);
+
+  // Event listeners
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  document.getElementById('upass').addEventListener('keydown', function(e) { if(e.key==='Enter') doLogin(); });
+  document.getElementById('uname').addEventListener('keydown', function(e) { if(e.key==='Enter') document.getElementById('upass').focus(); });
+  document.getElementById('eyeBtn').addEventListener('click', function() {
+    var i = document.getElementById('upass');
+    var ic = document.getElementById('eyeIco');
+    i.type = i.type === 'password' ? 'text' : 'password';
+    ic.className = i.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+  });
+};
+
+async function doLogin() {
+  var un = document.getElementById('uname').value.trim();
+  var pw = document.getElementById('upass').value;
+  document.getElementById('errBox').style.display = 'none';
+  document.getElementById('ipBox').style.display  = 'none';
+  if (!un || !pw) {
+    document.getElementById('errMsg').textContent = 'Username dan password wajib diisi.';
+    document.getElementById('errBox').style.display = 'flex';
+    return;
+  }
+  // Loading
+  document.getElementById('lbTxt').style.display  = 'none';
+  document.getElementById('lbLoad').style.display = 'flex';
+  document.getElementById('loginBtn').disabled = true;
+  try {
+    var res = await AUTH.login(un, pw);
+    document.getElementById('lbTxt').style.display  = 'flex';
+    document.getElementById('lbLoad').style.display = 'none';
+    document.getElementById('loginBtn').disabled = false;
+    if (!res.ok) {
+      if (res.ip) { document.getElementById('ipBox').style.display = 'flex'; }
+      else { document.getElementById('errMsg').textContent = res.msg || 'Login gagal.'; document.getElementById('errBox').style.display = 'flex'; }
+      return;
+    }
+    document.getElementById('loginBtn').innerHTML = '<i class="fas fa-check"></i> Berhasil! Mengalihkan...';
+    document.getElementById('loginBtn').style.background = 'linear-gradient(135deg,#10d98a,#0ab573)';
+    setTimeout(function() { window.location.href = 'dashboard.html'; }, 700);
+  } catch(err) {
+    document.getElementById('lbTxt').style.display  = 'flex';
+    document.getElementById('lbLoad').style.display = 'none';
+    document.getElementById('loginBtn').disabled = false;
+    document.getElementById('errMsg').textContent = 'Terjadi kesalahan. Coba lagi.';
+    document.getElementById('errBox').style.display = 'flex';
+  }
+}
+</script>
+</body>
+</html>
